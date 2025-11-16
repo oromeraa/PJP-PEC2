@@ -1,0 +1,84 @@
+
+#################### Actividad 1
+
+¿Hay algún concepto de JavaScript que no te haya quedado claro?¿Has encontrado la respuesta en algún material o materiales externos? En tal caso, coméntalo en el foro.
+Vengo de hace justo la primera PEC de la asignatura de FrontEnd con JavaScript, con lo que ya me peleé con los básicos. Ahora en esta guía ya conocía todo lo presentado excepto lo de las callbacks, que me ha parecido muy interesante y sencillo de implementar. Así pues, todo ha quedado claro.
+
+¿Hay algún ejercicio que te haya resultado complicado de resolver, o que no hayas podido resolver? ¿Has comprendido la solución propuesta? Si tienes cualquier duda, coméntala en el foro
+No me he encontrado ninguna dificultad. Entre otros lenguajes que ya conozco, los conocimientos de la otra asignatura y la guía... ha sido sencillo de resolver.
+
+#################### Actividad 2
+
+Utilizando tus propias palabras, describe un escenario donde esté motivado el uso de un conjunto de clases y el uso de la herencia. El escenario deberá tener al menos una superclase y dos o más subclases.
+Una clase nos permite definir una objeto una única vez, como si de una plantilla se tratara. Luego esta plantilla nos permite crear otros objetos, que aunque puede ser diferentes, pueden heredar el código de la clase. De este modo podemos reutilizar código las veces qeu queramos y siempre utilizar las mismas estructuras.
+Por ejemplo, una web de una clínica veterinaria, usamos una clase llamada mascota que contendrá:
+
+class mascota {
+    constructor(nombre, edad, cliente, telefono) {
+        this.nombre = nombre;
+        this.edad = edad;
+        this.cliente = cliente;
+        this.telefono = telefono;
+        this.patologia = [];
+    }
+
+    mostrarContacto() {
+        // código para mostrar datos del contacto
+    }
+
+    mostrarInforme() {
+        // código para mostrar informe
+    }
+}
+
+class perro extends mascota { // hereda todo lo de mascota
+    constructor(nombre, edad, cliente, telefono, raza) {
+        super(nombre, edad, cliente, telefono); // inicia superclase mascota
+        this.raza = raza; // exclusivo de perro
+    }
+}
+
+class pajaro extends mascota { // hereda todo lo de mascota
+    constructor(nombre, edad, cliente, telefono, puedeVolar) {
+        super(nombre, edad, cliente, telefono); // inicia superclase mascota
+        this.puedeVolar = puedeVolar; // exclusivo de pájaro
+    }
+
+    vuela() { // exclusivo de pájaro
+        // código pa informar si puede volar o no
+    }
+}
+
+Tanto pajaro como perro comparte nombre, edad, cliente, telefono, patalogias, puede mostrar datos del cliente o puede mostrar el informe del animal. Pero de perro puedes saber que raza es y no en pajaro, y pajaro puedes saber si vuela o no, y esto son características de cada tipo de animal. Incluso podríamos hacer una clase llamada informe que nos permita crear la plantilla del informe veterinario de la mascota.
+
+class informe {
+    constructor(nombre, edad, patalogias) {
+        this.nombre = nombre;
+        this.edad = edad;
+        this.patologias = patologias;
+    }
+    
+    mostrar() {
+        // código para mostrar informe
+    }
+}
+
+class mascota {
+    constructor(nombre, edad, cliente, telefono) {
+        this.nombre = nombre;
+        this.edad = edad;
+        this.cliente = cliente;
+        this.telefono = telefono;
+        this.patologia = [];
+    }
+
+    mostrarContacto() {
+        // código para mostrar datos del contacto
+    }
+
+}
+
+¿Hay algún ejercicio que te haya resultado complicado de resolver, o que no hayas podido resolver? ¿Has comprendido la solución propuesta? Si tienes cualquier duda, coméntala en el foro.
+Los conceptos de bind, apply y call son nuevos para mí y me ha tomado algo más de tiempo pero nada significante. Lo que no me entusiasma demasiado el uso de document.write para printear en pantall, prefiero el console.log. Otra cosa el por ejemplo en c2_e1 no sé si es error pero utiliza en getRetireYear un argumento llamado getRetireYear, en mi cabeza es mejor usar retireYear. No usaría el mismo nombre para un método que para el argumento de este ni tampoco un get para una variable.
+
+#################### Actividad 3
