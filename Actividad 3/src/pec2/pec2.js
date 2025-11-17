@@ -148,7 +148,8 @@ export function generateSpiral(n) {
 export class LibraryItem {
     constructor(id, title) {
         // validamos si instanciamos directamente (sin ningún argumento)
-        if (new.target === LibraryItem) {
+        // https://medium.com/@rheedhar/abstract-classes-in-javascript-d6510afac958
+        if (this.constructor === LibraryItem) {
             throw new Error('Cannot instantiate abstract class LibraryItem directly');
         }    
         this.id = id;
@@ -168,7 +169,8 @@ export class Book extends LibraryItem {
     }
 
     addUnit(unitId, condition = 'good') {
-        if(this.units.find(unit => unit.unitId === unitId)) {
+        // el getUnitById devuelve undefined si no lo encuentra (por el .find)
+        if(this.getUnitById(unitId) !== undefined) {
             throw new Error(`Unit with id ${unitId} already exists`);
         } 
         const newUnit = new BookUnit(unitId, this, condition);
@@ -177,6 +179,7 @@ export class Book extends LibraryItem {
     }
 
     removeUnit(unitId) {
+        // el getUnitById devuelve undefined si no lo encuentra (por el .find)
         if(this.getUnitById(unitId) === undefined) {
             throw new Error('Unit not found');
         }
@@ -315,7 +318,10 @@ export class Loan {
     }
 
     returnLoan(newCondition = null) {
-        // el enunciado y la salida válida del test no coinciden en el mensaje de error. Se ha modificado para que coincida con el test
+        // el enunciado (`BookUnit {unitId} is not available for loan`) y la salida 
+        // esperada del test (`Loan l1 already returned.`) no coinciden en el mensaje 
+        // de error. Se ha modificado para que coincida con el mensaje del test.
+        // Asumo que es una errata en el enunciado.
         if(this.returned) {
             throw new Error(`Loan ${this.idLoan} already returned.`);
         }
@@ -333,12 +339,180 @@ export class Loan {
 // EXERCISE 4
 // --------------------------------------------------------------------------------
 export class Library {
-    constructor
+    constructor() {
+        this.books = [];
+        this.users = [];
+        this.loans = [];
+    }
+
+    // -----------------
+    // Gestión de libros
+    // -----------------
+    addBook(id, title, author) {
+        // el getBook devuelve undefined si no lo encuentra (por el .find)
+        if(this.getBook(id) !== undefined) {
+            throw new Error(`Book with id ${id} already exists`);
+        }
+        const newBook = new Book(id, title, author);
+        this.books.push(newBook);
+        return newBook;
+    }
+
+    getBook(id) {
+        return this.books.find(book => book.id === id);
+    }
+
+    listBooks() {
+        let infoBooks = [];
+        this.books.forEach(book => infoBooks.push(book.info()));
+        return infoBooks;
+    }
+
+
+    // -------------------
+    // Gestión de usuarios
+    // -------------------
+    addUser(idUser, name) {
+        if(this.getUser(idUser) !== undefined) {
+            throw new Error(`User with id ${idUser} already exists`);
+        }
+        const newUser = new User(idUser, name);
+        this.users.push(newUser);
+        return newUser;
+    }
+
+    getUser(idUser) {
+        return this.users.find(user => user.idUser === idUser);
+    }
+
+    updateUser(idUser, newName) {
+        const user = this.getUser(idUser);
+        if(user === undefined) {
+            throw new Error(`User not found`);
+        }
+        user.updateName(newName);
+        return user;
+    }
+
+    removeUser(idUser) {
+        const user = this.getUser(idUser);
+        if(user === undefined) {
+            throw new Error(`User not found`);
+        }        
+        return this.users.pop(user);
+    }
+
+    listUsers() {
+        let infoUsers = [];
+        this.users.forEach(user => infoUsers.push(user.info()));
+        return infoUsers;
+    }
+
+    // -------------------
+    // Gestión de préstmos
+    // -------------------
+    createLoan(idLoan, idUser, bookId) {
+        const user = this.getUser(idUser);
+        if(user === undefined) {
+            throw new Error(`User not found`);
+        }
+        const book = this.getBook(bookId);
+        if(book === undefined) {
+            throw new Error(`Book not found`);
+        }
+        const bookUnit = book.getAvailableUnit();
+        if(bookUnit === undefined) {
+            throw new Error(`No available units for book.`);
+        }
+        const newLoan = new Loan(idLoan, user, bookUnit);
+        this.loans.push(newLoan);
+        return newLoan;
+    }
+
+    returnLoan(idLoan, newCondition = null) {
+        const loan = this.loans.find(loan => loan.idLoan === idLoan);
+        if(loan === undefined) {
+            throw new Error(`Loan not found`);
+        }
+        if(loan.returned) {
+            throw new Error(`Loan already returned`);
+        }
+        loan.returnLoan(newCondition);
+        return loan;
+    }
+
+    removeLoan(idLoan) {
+        const loan = this.loans.find(loan => loan.idLoan === idLoan);
+        if(loan === undefined) {
+            throw new Error(`Loan not found`);
+        }        
+        return this.loans.pop(loan);
+    }
+
+    listLoans(activeOnly = false) {   
+        if(activeOnly) {
+            return this.loans.filter(loan => loan.returned === false)
+        }
+        return this.loans;         
+    }
 }
 
 // --------------------------------------------------------------------------------
 // EXERCISE 5
 // --------------------------------------------------------------------------------
-export function Movie() {
+// ojo no es un clase, es una función constructora
+export function Movie(title, duration) {
+    this.title = title;
+    this.duration = duration;
+
+    let actors = [];
+    let ratings = [];
+
+    this.addActor = function(actorName) {
+        if (typeof actorName !== 'string' || actorName === '') {
+            throw new Error('Invalid actor name');
+        }
+        actors.push(actorName);
+    };
+
+    this.getActors = function() {
+        return actors;
+    };
+
+    this.addRating = function(rating) {
+        if (typeof rating !== 'number' || rating < 1 || rating > 5) {
+            throw new Error('The rating must be a number between 1 and 5');
+        }
+        ratings.push(rating);
+    };
+
+    this.getAverageRating = function() {
+        if (ratings.length === 0) {
+            return 0;
+        }
+        let average = 0;
+        ratings.forEach(rating => average += rating);
+        average = average / ratings.length;
+        return average;
+    };
 
 }
+
+Movie.prototype.getInfo = function() {
+    const info = {
+        title: this.title, 
+        duration: this.duration, 
+        actors: this.getActors(), 
+        averageRating: this.getAverageRating()
+    };
+    return info;
+}
+
+Movie.prototype.updateDuration = function(newDuration) {
+    if (typeof newDuration !== 'number' || newDuration <= 0) {
+        throw new Error('Duration must be a positive number');
+    }
+    this.duration = newDuration;
+}
+
+
