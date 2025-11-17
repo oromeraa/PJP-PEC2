@@ -1,64 +1,79 @@
-function generateSpiral(n) {
-    // calcular tamaño de la matrix cuadrada de M*M
-    const m = 2 * n + 1;
-    
-    // matrix en blanco
-    let matrix = [];
-    for (let i = 0; i < m; i++) {
-        let row = [];
-        for (let j = 0; j < m; j++) {
-            row.push(" ");
-        }
-        matrix.push(row);
+function generatePassword(options = {}) { // no puedo pasar los argumento por defecto por aquí por estar dentro de un objeto
+
+    // debe ser un objeto válido (no null). En caso de no serlo, se debe lanzar un Error
+    if (typeof(options) !== 'object' || options === null) {
+        throw new Error('Options must be an object');
     }
 
-    // dibujar primero C invertidas
-    for (let i = 0; i <= n; i+=2) {
-        let startX = i - 2;
-        let endX = startX + 2;
+    // todas ellas deben tener valor por defecto = 1
+    const upperCount  = (options.uppercase === undefined) ? 1 : options.uppercase;
+    const lowerCount  = (options.lowercase === undefined) ? 1 : options.lowercase;
+    const numberCount = (options.numbers   === undefined) ? 1 : options.numbers;
+    const symbolCount = (options.symbols   === undefined) ? 1 : options.symbols;
 
-        // corregir iteración 0
-        if (startX < 0) {
-            startX = 0;
-        }
-        let startY = i;
-        let endY = m - i - 1;
-
-
-        // dibujar fila superior de C invertida
-        for (let col = startX; col <= endY; col++) {
-            matrix[i][col] = "█";
-        }
-        // dibujar columna derecha de C invertida
-        for (let row = startY; row <= endY; row++) {
-            matrix[row][endY] = "█";
-        }
-        // dibujar fila inferior de C invertida
-        for (let col = endY; col >= endX; col--) {
-            matrix[endY][col] = "█";
-        }
+    // deben ser números no negativos. En caso de no serlo, se debe lanzar un Error
+    if (upperCount < 0) {
+        throw new Error('Uppercase count must be a non-negative number');
     }
-    
-    // dibujar uniones de C invertidas
-    for (let i = 0; i <= n; i+=2) {
-        let startY = i + 3;
-        let endY = m - 2 - i;
-        for (let row = startY; row <= endY; row++) {
-            matrix[row][i] = "█";        
-        }
+    if (lowerCount < 0) {
+        throw new Error('Lowercase count must be a non-negative number');
+    }
+    if (numberCount < 0) {
+        throw new Error('Numbers count must be a non-negative number');
+    }
+    if (symbolCount < 0) {
+        throw new Error('Symbols count must be a non-negative number');
     }
 
-    // convertir filas a string
-    let result = [];
-    for (let i = 0; i < m; i++) {
-        result.push(matrix[i].join(""));
+    // La longitud debe estar entre 4 y 128 caracteres. En caso de no serlo, se debe lanzar un Error
+    const length = upperCount + lowerCount + numberCount + symbolCount;
+    if (length < 4 || length > 128) {
+        throw new Error('Length must be a number between 4 and 128');
     }
 
-    return result;
+    // Conjuntos de caracteres a utilizar:
+    const upperSet  = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lowerSet  = 'abcdefghijklmnopqrstuvwxyz';
+    const numberSet = '0123456789';
+    const symbolSet = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+    // contraseñas aleatorias basadas en los criterios especificados
+    let password = [];
+
+    function getRandomIndexes(set, count) {
+        const indexes = [];
+        for (i = 0; i < count; i++) {
+            let index = Math.floor(Math.random() * set.length);
+            indexes.push(index);
+        }
+        return indexes;
+    }
+    // generar índices aleatorios
+    const upperIndexes = getRandomIndexes(upperSet, upperCount);
+    const lowerIndexes = getRandomIndexes(lowerSet, lowerCount);
+    const numberIndexes = getRandomIndexes(numberSet, numberCount);
+    const symbolIndexes = getRandomIndexes(symbolSet, symbolCount);
+
+    // añadir carácteres a password
+    upperIndexes.forEach(index => {
+        password.push(upperSet[index]);
+    });
+    lowerIndexes.forEach(index => {
+        password.push(lowerSet[index]);
+    });
+    numberIndexes.forEach(index => {
+        password.push(numberSet[index]);
+    }); 
+    symbolIndexes.forEach(index => {
+        password.push(symbolSet[index]);
+    });
+
+    // Desordenar los carácteres
+    // https://www.ngeeks.com/javascript-avanzado-desordenar-un-array/
+    password = password.sort(() => Math.random() - 0.5);
+    password = password.join('');
+
+    return password;
 }
 
-// Si estás usando este archivo para pruebas, asegúrate de imprimirlo así:
-const espiral = generateSpiral(21);
-for (let i = 0; i < espiral.length; i++) {
-    console.log(espiral[i]);
-}
+console.log(generatePassword({}));
